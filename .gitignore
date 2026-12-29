@@ -1,0 +1,4 @@
+#*#
+*.tpr
+*.pse
+__pycache__/
