@@ -1,0 +1,19 @@
+what,foldx_kcal_mol,ours_kcal_mol
+interface AC,-43.83,-253.89
+interface AB,-11.44,-37.51
+variant R359C,3.13,0.11
+variant K348N,2.50,37.96
+variant R359H,1.64,-0.16
+variant E427D,1.12,10.05
+variant N393S,0.69,-3.82
+variant I357T,-0.97,-0.02
+variant D339H,-1.00,1.01
+variant V320L,-1.24,0.43
+variant G222A,-1.49,0.22
+variant E427A,-2.10,16.64
+variant N361D,-2.23,1.48
+variant D390N,-2.77,-6.88
+variant E387G,-3.20,0.51
+variant A394V,-3.21,-0.23
+variant R337Q,-4.26,3.52
+variant T384M,-4.56,-3.31

@@ -1,4 +1,28 @@
+# editor and python leftovers
 #*#
+__pycache__/
+*.pyc
+
+# gromacs / simulation intermediates
 *.tpr
 *.pse
-__pycache__/
+
+# latex build files
+report/*.aux
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+
+# foldx: keep the .fxout results, not the rebuilt structures or the input copy
+foldx/mutants/*.pdb
+foldx/2vgb_fixed.pdb
+foldx/molecules/
+
+# never commit the foldx binary (licensed per user, ~88 MB)
+foldx_*/
+rotabase.txt
+
+# scratch
+work_variants/

@@ -1,0 +1,574 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- page setup ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+% --- the colours of the report ---
+\definecolor{bpblue}{HTML}{D6E6F2}
+\definecolor{bpdark}{HTML}{1F4E79}
+\definecolor{bpgrey}{HTML}{F2F4F6}
+
+% --- section titles on a light blue bar ---
+\newcommand{\sectionbar}[1]{%
+  \colorbox{bpblue}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{\strut\thesection\quad#1\strut}}}
+
+\titleformat{\section}[block]
+  {\normalfont\large\bfseries\color{bpdark}}
+  {}{0pt}
+  {\sectionbar}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{bpdark}}
+  {\thesubsection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{1.4em}{0.8em}
+
+% --- a light blue box for the key results ---
+\newtcolorbox{keybox}[1]{
+  colback=bpblue!45, colframe=bpdark, coltitle=white,
+  fonttitle=\bfseries\small, title={#1},
+  boxrule=0.6pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+% --- header and footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{bpdark}PKLR interface energy analysis}
+\fancyhead[R]{\small\color{bpdark}Biophysics 2026--27}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{\vspace{-1.2cm}\textbf{\color{bpdark}Energy analysis of the PKLR tetramer interfaces}\\[0.3em]
+\large\normalfont Protein--protein interaction energies, alanine scanning and pathogenic variants}
+\author{Sergi Boluda Baldellou \quad Adri\'an L\'opez i Albiol \quad Said Guti\'errez Condori Roger \\[0.4em]
+\small Bachelor's degree in Bioinformatics, UPC / UB}
+\date{\small December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent Human erythrocyte pyruvate kinase (PKLR) is active only as a homotetramer, and its loss causes
+non-spherocytic haemolytic anaemia. We analysed the subunit interfaces of PKLR (PDB \textbf{2VGB}) to identify
+the residues that hold the tetramer together and to test whether known pathogenic variants are enriched there.
+The tetramer has only two distinct interfaces: A--C/B--D (171 interface residues, $\Delta G = -253.9$~kcal/mol)
+and A--B/C--D (87 residues, $-37.5$~kcal/mol). Alanine scanning identifies Phe350, Lys348 and Arg385 as hot
+spots, acting through different physics: Lys348 forms a bidentate salt bridge with Glu427 (2.77~\AA) while
+Phe350 contributes only van der Waals and desolvation terms. Eleven residues have repulsive van der Waals
+energies, showing the structure was never energy-minimised. Of 102 UniProt variants, 36 lie on these
+interfaces, and the three most destabilising are the two partners of a single salt bridge. FoldX reproduces
+the relative strength of the two interfaces but not the per-variant energies, a discrepancy traced to the
+absence of an explicit desolvation term.
+\end{abstract}
+
+\section{Introduction}
+
+Pyruvate kinase catalyses the final, irreversible step of glycolysis, transferring a phosphate from
+phosphoenolpyruvate to ADP. The gene \textit{PKLR} encodes the isoform expressed in erythrocytes and liver.
+Mature red blood cells have no mitochondria, so glycolysis is their only source of ATP: a defective PKLR
+leaves the cell unable to maintain its membrane and ion gradients, which causes pyruvate kinase deficiency,
+the most common inherited enzymopathy of glycolysis.
+
+The enzyme is catalytically active only as a homotetramer. A mutation therefore has two routes to disease: it
+can disable catalysis directly, or it can destabilise the assembly so that the tetramer no longer forms. The
+second route is the subject of this work.
+
+We analysed PDB entry \textbf{2VGB}, which contains four identical chains (A, B, C, D). The aims were to
+determine which residues form the interfaces, to quantify their contributions, to identify hot spots by
+computational alanine scanning, to establish the chemical nature of the contacts, to test whether pathogenic
+variants map onto those residues, and to compare the results against FoldX.
+
+\section{Materials and methods}
+
+\subsection{Structure preparation}
+2VGB was checked with \texttt{biobb\_structure\_checking}. Heteroatoms and waters were removed, missing side
+chains rebuilt, and protonation assigned at pH~7.0, leaving one protonated histidine. Hydrogens and
+amber99sb-ildn charges and atom types were added with \texttt{pdb2gmx}, and the structure converted to PDBQT.
+The structure was \textbf{not} energy-minimised; the consequences are quantified in Section~\ref{sec:clash}.
+
+\subsection{Interface definition}
+A residue is an interface residue when any heavy atom lies within a cutoff of a heavy atom of the partner
+chain, found with a Biopython \texttt{NeighborSearch} tree. A cutoff of 6.0~\AA{} was used, and validated by
+the fraction of interaction energy it recovers (Section~\ref{sec:energies}).
+
+\subsection{Interaction energy}
+The interaction energy between two chains is summed over all inter-chain atom pairs:
+\begin{equation}
+\Delta G_{\mathrm{int}} = \sum_{i \in A}\sum_{j \in B}\left(E^{\mathrm{elec}}_{ij} + E^{\mathrm{vdw}}_{ij}\right)
++ \Delta G^{\mathrm{solv}}
+\end{equation}
+Electrostatics use Coulomb's law with the distance-dependent Mehler--Solmajer dielectric:
+\begin{equation}
+E^{\mathrm{elec}}_{ij} = 332.16\,\frac{q_i q_j}{\varepsilon(r_{ij})\, r_{ij}}
+\end{equation}
+Van der Waals interactions use a 12--6 Lennard-Jones potential with Lorentz--Berthelot mixing. Solvation is
+obtained from solvent-accessible surface areas computed by Shrake--Rupley integration with NACCESS radii:
+\begin{equation}
+\Delta G^{\mathrm{solv}} = \sum_i \sigma_i \left(\mathrm{ASA}^{\mathrm{complex}}_i - \mathrm{ASA}^{\mathrm{free}}_i\right)
+\end{equation}
+For per-residue totals each pair term is split evenly between the two residues involved, so that the residue
+values sum to the interface total.
+
+\subsection{Computational alanine scanning}
+Mutation to alanine was treated as a truncation rather than a rebuild. Because the alanine side chain is a
+subset of every other residue's, the effect is obtained by removing all atoms beyond C$\beta$:
+\begin{equation}
+\Delta\Delta G_{\mathrm{Ala}}(i) = -\sum_{a \in \mathrm{side}(i)}
+\left(E^{\mathrm{elec}}_a + E^{\mathrm{vdw}}_a + \Delta G^{\mathrm{solv}}_a\right)
+\end{equation}
+A positive value means the side chain was stabilising the interface. No structure is rebuilt and no repacking
+is performed.
+
+\subsection{Contacts, variants and FoldX}
+Contacts crossing the interface were classified geometrically: salt bridge (charged N of Arg/Lys/His against
+carboxylate O of Asp/Glu, $<4.0$~\AA), hydrogen bond (N or O pair $<3.5$~\AA), hydrophobic (apolar side-chain
+carbons $<4.5$~\AA) and charge repulsion (two like charges $<4.0$~\AA).
+
+All natural variants of UniProt \textbf{P30613} were retrieved; 2VGB numbering matches UniProt directly.
+Variants were modelled with the PyMOL mutagenesis wizard in \emph{both} chains of the pair, keeping the
+rotamer with the smallest overlap. Because rebuilt side chains carry no hydrogens, mutant energies use a
+united-atom model in which each hydrogen's charge is folded onto its parent heavy atom; wild type and mutant
+use the same model. FoldX~5 was run with \texttt{AnalyseComplex}, \texttt{AlaScan} and \texttt{BuildModel} on
+the same unrepaired structure.
+
+\section{Results}
+
+\subsection{The tetramer has two distinct interfaces}
+
+Although four chains give six possible pairs, only two are genuine interfaces (Table~\ref{tab:ifaces}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface residues per chain pair at a 6.0~\AA{} cutoff.}
+\label{tab:ifaces}
+\begin{tabular}{llr}
+\toprule
+\textbf{Chain pair} & \textbf{Interpretation} & \textbf{Interface residues} \\
+\midrule
+A--C & large interface        & 171 \\
+B--D & symmetry copy of A--C  & 171 \\
+A--B & small interface        & 87 \\
+C--D & symmetry copy of A--B  & 88 \\
+A--D & no contact             & 2 \\
+B--C & no contact             & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A--C and B--D are related by the molecular two-fold axis, as are A--B and C--D. Because the four chains are
+identical, analysing A--C and A--B describes the whole assembly.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\textwidth]{pymol_fig1_tetramer.png}
+\caption{The PKLR tetramer. Chains A (blue), B (salmon), C (green) and D (wheat). The A--C interface patch is
+shown in red and the A--B patch in orange on chain A.}
+\label{fig:tetramer}
+\end{figure}
+
+\subsection{Distance criterion against energy criterion}
+
+Defining the interface by energy ($|E| > 0.5$~kcal/mol) instead of by distance selects largely the same
+residues (Table~\ref{tab:criteria}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Comparison of the two interface definitions.}
+\label{tab:criteria}
+\begin{tabular}{lrr}
+\toprule
+ & \textbf{A--C} & \textbf{A--B} \\
+\midrule
+By distance (6.0~\AA)          & 171 & 87 \\
+By energy ($|E|>0.5$)          & 183 & 82 \\
+Selected by both               & 162 & 76 \\
+Distance only                  & 9   & 11 \\
+Energy only                    & 21  & 6  \\
+\midrule
+$\phi$ correlation             & 0.90 & 0.89 \\
+Jaccard overlap                & 0.84 & 0.82 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The disagreements are informative. Residues selected by distance alone sit at the rim and exchange almost no
+energy. Residues selected by energy alone are mostly charged and lie beyond 6.0~\AA{} --- Asp220, His72 and
+Glu241 --- interacting through long-range electrostatics that a geometric cutoff cannot capture. They appear
+in both chains of the pair, as a two-fold symmetric interface requires.
+
+\subsection{Interaction energies of the interface residues}
+\label{sec:energies}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interaction energies in kcal/mol. ``Clashes excluded'' omits the residues of Section~\ref{sec:clash}.}
+\label{tab:energies}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Interface} & \textbf{Elec.} & \textbf{vdW} & \textbf{Solv.} & \textbf{Total $\Delta G$} \\
+\midrule
+A--C, all residues      & $-268.3$ & $-342.0$ & $+51.2$ & $\mathbf{-253.9}$ \\
+A--C, clashes excluded  & $-262.1$ & $-550.9$ & $+49.7$ & $\mathbf{-356.8}$ \\
+A--B, all residues      & $-38.2$  & $-184.4$ & $+73.8$ & $\mathbf{-37.5}$  \\
+A--B, clashes excluded  & $-60.8$  & $-269.5$ & $+57.7$ & $\mathbf{-107.4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The solvation term is positive in both cases: burying surface removes favourable protein--water contacts, and
+that cost is paid out of the electrostatic and van der Waals gain.
+
+\begin{keybox}{Validation of the cutoff}
+The residues selected at 6.0~\AA{} carry \textbf{92\%} of the total A--C interaction energy and \textbf{86\%}
+of the A--B energy (Figure~\ref{fig:coverage}). The cutoff does not miss a substantial part of the interaction.
+\end{keybox}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{R_fig6_coverage_AC.png}
+\caption{Energy captured by the 6.0~\AA{} interface definition for A--C, by component.}
+\label{fig:coverage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.70\textwidth]{R_fig1_interface_energy_AC.png}
+\caption{The 25 most stabilising residues of the A--C interface, split into electrostatic, van der Waals and
+solvation components. Each hot spot appears twice, once per chain, as the two-fold symmetry requires.
+Lys348 is almost purely electrostatic; Phe350 has no electrostatic component at all.}
+\label{fig:energyAC}
+\end{figure}
+
+\subsection{Steric clashes in the starting structure}
+\label{sec:clash}
+
+Eleven residues have \textbf{positive} van der Waals energies, meaning their atoms physically overlap
+(Table~\ref{tab:clashes}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{The worst overlapping contacts across the interfaces.}
+\label{tab:clashes}
+\begin{tabular}{lllr}
+\toprule
+\textbf{Residue pair} & \textbf{Closest atoms} & \textbf{Distance} & \textbf{vdW energy} \\
+\midrule
+Glu347.A -- Ala423.C & C$\gamma$--C$\beta$ & 2.95~\AA & $+84$ and $+92$ \\
+Arg442.A -- Arg442.B & NH2--NH2            & 2.38~\AA & $+40$ each \\
+Glu461.A -- Glu461.B & OE1--OE1            & 2.74~\AA & repulsive \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because the repulsive term scales as $r^{-12}$, a handful of atoms dominates the totals: removing these
+residues changes $\Delta G$(A--B) from $-37.5$ to $-107.4$~kcal/mol, so the small interface appears roughly
+three times weaker than it is. The cause is the preparation route: the structure was rebuilt with Modeller and
+processed with \texttt{pdb2gmx}, but never minimised.
+
+\begin{keybox}{Every clash is in A--B, none in A--C}
+The worst cases are pairs of identical, like-charged residues facing each other across the two-fold axis
+(Arg442/Arg442, Glu461/Glu461). A symmetric homodimeric contact necessarily places each residue opposite its
+own counterpart; where that residue is charged, the arrangement is unfavourable unless specific rotamers are
+adopted.
+\end{keybox}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{R_fig4_clashes_AB.png}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{pymol_fig3_AB_clash.png}
+\end{minipage}
+\caption{Left: residues with repulsive van der Waals energies in A--B. Right: the two Arg442 side chains
+pointing at each other across the two-fold axis at 2.38~\AA, with a genuine salt bridge (Arg443--Glu439) shown
+in blue for contrast.}
+\label{fig:clash}
+\end{figure}
+
+\subsection{Computational alanine scanning}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Hot spots identified by alanine scanning, in kcal/mol.}
+\label{tab:ala}
+\begin{tabular}{llrl}
+\toprule
+\textbf{Interface} & \textbf{Residue} & \textbf{$\Delta\Delta G$} & \textbf{Dominant term} \\
+\midrule
+A--C & Phe350 & $+17.8$ & van der Waals and desolvation \\
+A--C & Lys348 & $+16.9$ & electrostatic \\
+A--C & Arg385 & $+12.1$ & electrostatic and hydrogen bonding \\
+A--B & Lys465 & $+8.0$  & electrostatic \\
+A--B & Val454 & $+6.3$  & van der Waals \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Comparing $\Delta\Delta G_{\mathrm{Ala}}$ with the direct interaction energy of the same residue gives a
+Pearson correlation of $\mathbf{-0.95}$ (A--C) and $\mathbf{-0.86}$ (A--B), with clashing residues excluded.
+The correlation is negative by construction. Including the clashes inflates these to $-0.98$ and $-0.99$, but
+that improvement is spurious: it comes from two outliers stretching both axes.
+
+The agreement is strong but not perfect because the two quantities answer different questions. The direct
+energy measures everything a residue contributes, backbone included; alanine scanning measures only what is
+lost when the side chain is truncated at C$\beta$. A correlation of $-0.95$ rather than $-1.00$ is the
+expected result.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.47\textwidth}
+\centering
+\includegraphics[width=\textwidth]{R_fig2_alascan_AC.png}
+\end{minipage}\hfill
+\begin{minipage}{0.51\textwidth}
+\centering
+\includegraphics[width=\textwidth]{R_fig3_ala_vs_direct_AC.png}
+\end{minipage}
+\caption{Left: alanine scanning of the A--C interface. Right: $\Delta\Delta G_{\mathrm{Ala}}$ against the
+direct interaction energy; clashing residues are marked in red and excluded from the fit.}
+\label{fig:ala}
+\end{figure}
+
+\subsection{Nature of the interactions across each interface}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Contacts crossing each interface, counted as residue pairs.}
+\label{tab:contacts}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Contact type} & \textbf{A--C} & \textbf{A--B} \\
+\midrule
+Salt bridges          & 10 & 4 \\
+Hydrogen bonds        & 21 & 18 \\
+Hydrophobic contacts  & 28 & 11 \\
+Charge repulsions     & \textbf{0} & \textbf{5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The key interactions of the large interface, and the explanation of each hot spot, are:
+
+\begin{itemize}
+\itemsep2pt
+\item \textbf{Lys348--Glu427}, a bidentate salt bridge at 2.77 and 2.93~\AA, formed twice by symmetry. This is
+the strongest electrostatic feature of the interface.
+\item \textbf{Lys348--Glu81}, a second salt bridge reinforcing the same region.
+\item \textbf{His317--Asp79} at 2.71~\AA.
+\item \textbf{Arg385}, hydrogen bonded to Gln372~OE1 and the Gly338 backbone carbonyl.
+\item \textbf{Phe350--Ala392} at 3.41~\AA, purely hydrophobic, with no electrostatic component.
+\end{itemize}
+
+The last row of Table~\ref{tab:contacts} is the result that distinguishes the two interfaces, and it agrees
+with the energetic analysis: the geometric classification and the energy calculation detect the same defect by
+different means.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{pymol_fig2_AC_hotspots.png}
+\caption{Hot spots of the A--C interface. The Lys348--Glu427 salt bridge is shown as red dashes; the
+Phe350--Ala392 hydrophobic contact in black.}
+\label{fig:hotspots}
+\end{figure}
+
+\subsection{Known pathogenic variants on the interfaces}
+
+Of the 102 natural variants annotated in UniProt P30613, \textbf{36 lie on the two interfaces} (30 on A--C,
+6 on A--B). Since the interfaces account for a minority of the solvent-accessible surface, this is a clear
+enrichment and supports disruption of the quaternary structure as a genuine disease mechanism.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Most destabilising A--C variants that could be modelled without steric overlap.}
+\label{tab:variants}
+\begin{tabular}{lrl}
+\toprule
+\textbf{Variant} & \textbf{$\Delta\Delta G$} & \textbf{Structural interpretation} \\
+\midrule
+K348N (Kamata) & $+38.0$ & removes the donor of the Lys348--Glu427 salt bridge \\
+E427A          & $+16.6$ & removes the acceptor of the same salt bridge \\
+E427D          & $+10.1$ & keeps the charge, loses one carbon; geometry no longer reaches \\
+R337Q          & $+3.5$  & loses a hydrogen-bonding arginine \\
+D390N (Mantova)& $-6.9$  & does not weaken this interface \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{keybox}{One salt bridge explains the worst variants}
+The three largest effects are the two partners of a single salt bridge, found independently from the UniProt
+variant list and from the alanine scan. E427D is the most informative: aspartate keeps the negative charge and
+differs by one methylene group, yet that shortening alone costs 10~kcal/mol because the carboxylate can no
+longer reach the lysine. The interaction depends on geometry, not only on charge.
+\end{keybox}
+
+Fourteen of the thirty variants had no rotamer avoiding overlap with neighbours. These are mostly Gly$\to$X
+substitutions at positions whose backbone conformation only glycine can adopt, and substitutions to proline.
+They are not predicted to weaken the interface energetically; the modelling failure indicates the position
+cannot accommodate a larger side chain at all, implying a folding defect rather than an interface defect.
+
+Three variants (A468V, A459V, I357T) give $\Delta\Delta G \approx 0$. They are pathogenic for reasons outside
+these interfaces --- catalysis, fold stability, or the allosteric site removed during preparation. That the
+method does not score every pathogenic variant as damaging is a point in its favour.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth]{R_fig5_variants_AC.png}
+\caption{Known PKLR variants on the A--C interface, ranked by $\Delta\Delta G$. Only the 16 that could be
+modelled without steric overlap are shown.}
+\label{fig:variants}
+\end{figure}
+
+\subsection{Comparison with FoldX}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface interaction energies, FoldX against this work, in kcal/mol.}
+\label{tab:foldx}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Interface} & \textbf{FoldX} & \textbf{This work (raw)} & \textbf{Clashes excluded} \\
+\midrule
+A--C & $-43.8$ & $-253.9$ & $-356.8$ \\
+A--B & $-11.4$ & $-37.5$  & $-107.4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The absolute values differ by roughly a factor of six, which is expected: FoldX returns an empirically
+weighted free energy including entropic terms, while ours is a raw force-field sum with a surface-only
+solvation model. The comparable quantity is the ratio between the two interfaces: FoldX makes A--C
+\textbf{3.8} times stronger than A--B, our clash-corrected numbers \textbf{3.3} times, and our raw numbers
+\textbf{6.8} times. The clash correction moves our result towards FoldX.
+
+FoldX also reports the strain directly: intra-chain clash scores of 128.4 and 137.7, and a stability of
+$+235.9$~kcal/mol per chain where a relaxed protein would be negative. A second program with a different
+energy function identifies the same unminimised geometry.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Agreement on the 16 variants both methods could model.}
+\label{tab:foldxvar}
+\begin{tabular}{lr}
+\toprule
+\textbf{Measure} & \textbf{Value} \\
+\midrule
+Pearson correlation                       & $+0.39$ \\
+Spearman correlation                      & $+0.16$ \\
+Same sign of $\Delta\Delta G$             & 7 of 16 \\
+Pearson excluding the salt-bridge variants& $0.00$ \\
+Range of $\Delta\Delta G$, FoldX          & 7.7 kcal/mol \\
+Range of $\Delta\Delta G$, this work      & 44.8 kcal/mol \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The correlation is carried entirely by K348N and E427D; among the remaining variants there is no relationship.
+Our values span six times the range of FoldX's, and $+38$~kcal/mol for K348N is far outside the range in which
+experimental $\Delta\Delta G$ values for single substitutions normally fall. The cause is identified in
+Section~\ref{sec:approx}. Within the limitation that FoldX was also run unrepaired, K348N ranks second and
+E427D fourth in its ordering, so the importance of the Lys348--Glu427 salt bridge is supported at the top of
+both rankings, while E427A is slightly stabilising in FoldX and destabilising in ours.
+
+\section{Discussion: validity of the approximations}
+\label{sec:approx}
+
+\begin{enumerate}
+\itemsep3pt
+\item \textbf{The structure was not energy-minimised.} The largest single source of error, measured directly:
+it changes $\Delta G$(A--C) from $-356.8$ to $-253.9$ and $\Delta G$(A--B) from $-107.4$ to $-37.5$~kcal/mol,
+and distorts the ratio between the interfaces from 3.3 to 6.8.
+
+\item \textbf{Solvation is a surface term only.} The desolvation penalty of burying a charge is not modelled.
+This is why our variant energies disagree with FoldX: removing a salt bridge loses the full electrostatic
+attraction with nothing paid back, giving K348N $+38$~kcal/mol. A Poisson--Boltzmann or generalised Born
+treatment would be needed for quantitative $\Delta\Delta G$ values. Our per-variant numbers are therefore a
+ranking of electrostatic disruption, not free energies.
+
+\item \textbf{The structure is assumed not to change on binding.} Bonded terms, intra-chain non-bonded terms
+and conformational relaxation are ignored, as is the entropic cost of immobilising two chains. The computed
+quantity is an interaction energy, not a binding free energy.
+
+\item \textbf{One rotamer per mutation, no repacking.} Neighbours are held fixed, which biases
+$\Delta\Delta G$ upwards and partly explains why fourteen variants could not be modelled.
+
+\item \textbf{United-atom model for the variants.} Folding hydrogen charges onto parent heavy atoms preserves
+net group charges but degrades hydrogen-bond geometry. On the wild type it gives $-236.4$ against $-253.9$
+full-atom, a 7\% difference in the total.
+
+\item \textbf{Heteroatoms were removed}, including the allosteric effector site, so allosteric variants cannot
+be detected here.
+
+\item \textbf{A single static structure.} All conclusions rest on one crystal conformation; an ensemble would
+give a distribution rather than a point value.
+\end{enumerate}
+
+Taken together, the analysis is reliable for identifying \emph{which} residues and interfaces matter and in
+what order, and unreliable for the \emph{magnitude} of any individual energy. The FoldX comparison is
+consistent with exactly that division.
+
+\section{Conclusions}
+
+\begin{enumerate}
+\itemsep2pt
+\item The PKLR tetramer is held together by \textbf{two distinct interfaces}, not six.
+\item The large interface dominates by a factor of \textbf{3.3} once steric artefacts are removed, in
+agreement with the \textbf{3.8} obtained independently by FoldX.
+\item A 6.0~\AA{} cutoff is adequate: it recovers 92\% (A--C) and 86\% (A--B) of the interaction energy.
+\item Hot spots reach comparable energies through different physics: Lys348 electrostatically, Phe350 through
+packing and desolvation.
+\item Alanine scanning reproduces the direct energies well but not perfectly ($r = -0.95$), the difference
+being the backbone contribution.
+\item The prepared structure contains \textbf{unrelieved steric clashes confined entirely to A--B}, altering
+$\Delta G$(A--B) threefold and independently detected by FoldX.
+\item The interfaces are a \textbf{disease hotspot}: 36 of 102 known variants map onto them, and the three
+most destabilising are the two partners of one salt bridge.
+\item Fourteen interface variants fit no rotamer, indicating a distinct folding-based mechanism.
+\item FoldX supports the structural conclusions and contradicts the per-variant magnitudes, which bounds what
+this analysis can legitimately claim.
+\end{enumerate}
+
+\section{Code and data availability}
+
+All scripts are command-line tools with documented arguments, in the project repository under
+\texttt{scripts/}: \texttt{interface.py} (interface residues), \texttt{energy.py} (interaction energy),
+\texttt{alascan.py} (alanine scanning), \texttt{energy\_interface.py} (energy-based interface),
+\texttt{contacts.py} (contact classification), \texttt{interface\_figs.py} (PyMOL figures),
+\texttt{variants.py} (variant modelling), \texttt{plots\_ggplot.R} (figures),
+\texttt{foldx\_commands.sh} and \texttt{parse\_foldx.py} (FoldX run and comparison).
+
+Structure: PDB 2VGB, amber99sb-ildn parameters via \texttt{pdb2gmx}, NACCESS radii. Variants: UniProt P30613,
+retrieved 30 December 2026. Software: Python~3 (NumPy, SciPy, Biopython), PyMOL, R with ggplot2, FoldX~5.
+
+\textit{Reproducibility note:} the \texttt{RepairPDB} output from an earlier FoldX run was not committed to the
+repository, so the FoldX results reported here were obtained on the unrepaired structure. Repeating the run on
+the repaired coordinates would directly quantify what the clashes of Section~\ref{sec:clash} cost.
+
+\end{document}

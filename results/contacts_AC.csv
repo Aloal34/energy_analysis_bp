@@ -1,0 +1,109 @@
+type,residue_1,atom_1,residue_2,atom_2,distance_A
+hydrogen bond,GLN372.A,OE1,ARG385.C,N,2.5
+hydrogen bond,SER389.A,OG,ASP390.C,OD1,2.58
+hydrogen bond,TYR218.A,OH,ARG382.C,NH2,2.59
+hydrogen bond,ASP390.A,OD1,SER389.C,OG,2.59
+hydrogen bond,ARG359.A,NH1,CYS74.C,O,2.68
+hydrogen bond,ARG385.A,N,GLN372.C,OE1,2.71
+hydrogen bond,ARG385.A,NH2,GLY338.C,O,2.73
+hydrogen bond,CYS74.A,O,ARG359.C,NH1,2.74
+hydrogen bond,LEU70.A,N,GLU440.C,OE1,2.75
+hydrogen bond,ASN393.A,OD1,LYS354.C,NZ,2.75
+hydrogen bond,GLY338.A,O,ARG385.C,NH2,2.77
+hydrogen bond,GLN436.A,OE1,GLN436.C,NE2,2.87
+hydrogen bond,GLU440.A,OE1,LEU70.C,N,2.88
+hydrogen bond,LYS354.A,NZ,ASN393.C,OD1,2.89
+hydrogen bond,GLN372.A,OE1,ARG385.C,NH1,2.9
+hydrogen bond,PHE69.A,N,GLU440.C,OE2,2.91
+hydrogen bond,ARG385.A,NE,ARG337.C,O,2.91
+hydrogen bond,ILE78.A,O,LYS348.C,NZ,2.95
+hydrogen bond,GLU440.A,OE2,PHE69.C,N,3.01
+hydrogen bond,LYS348.A,NZ,ILE78.C,O,3.03
+hydrogen bond,ARG385.A,NH1,GLN372.C,OE1,3.03
+hydrogen bond,ARG337.A,O,ARG385.C,NE,3.13
+hydrogen bond,ASN393.A,ND2,ASN393.C,ND2,3.13
+hydrogen bond,GLN372.A,NE2,ARG385.C,NH1,3.29
+hydrogen bond,ARG385.A,NH1,GLN372.C,NE2,3.35
+hydrogen bond,GLY338.A,O,ARG385.C,NE,3.39
+hydrogen bond,ARG385.A,NE,GLY338.C,O,3.47
+hydrogen bond,GLU440.A,OE1,PHE69.C,N,3.5
+hydrophobic,PHE350.A,CG,ALA392.C,CB,3.41
+hydrophobic,LEU70.A,CD2,LEU362.C,CD1,3.45
+hydrophobic,ALA392.A,CB,PHE350.C,CG,3.51
+hydrophobic,PHE350.A,CD2,ALA392.C,CB,3.54
+hydrophobic,VAL320.A,CG1,ILE78.C,CD,3.58
+hydrophobic,ALA392.A,CB,PHE350.C,CD2,3.59
+hydrophobic,PHE350.A,CD1,ALA392.C,CB,3.62
+hydrophobic,LEU362.A,CD1,LEU70.C,CD2,3.66
+hydrophobic,ALA392.A,CB,PHE350.C,CD1,3.7
+hydrophobic,LEU441.A,CD2,LEU70.C,CD2,3.72
+hydrophobic,VAL320.A,CG1,ILE78.C,CG1,3.75
+hydrophobic,PHE350.A,CZ,ALA428.C,CB,3.8
+hydrophobic,PHE350.A,CE2,ALA392.C,CB,3.84
+hydrophobic,LEU351.A,CD2,ALA431.C,CB,3.84
+hydrophobic,ALA352.A,CB,ILE78.C,CG2,3.84
+hydrophobic,ALA392.A,CB,PHE350.C,CE2,3.84
+hydrophobic,ILE78.A,CG2,LEU351.C,CB,3.85
+hydrophobic,ILE78.A,CD,VAL320.C,CG1,3.89
+hydrophobic,LEU70.A,CD2,LEU441.C,CD2,3.91
+hydrophobic,PHE350.A,CE1,ALA392.C,CB,3.92
+hydrophobic,PRO381.A,CD,LEU223.C,CD2,3.93
+hydrophobic,PHE350.A,CE2,LEU396.C,CD2,3.96
+hydrophobic,ALA392.A,CB,PHE350.C,CE1,3.96
+hydrophobic,PHE350.A,CB,ALA392.C,CB,3.97
+hydrophobic,VAL320.A,CB,ILE78.C,CD,3.98
+hydrophobic,ILE344.A,CG2,ILE78.C,CD,4.01
+hydrophobic,ILE344.A,CD,ILE78.C,CG2,4.02
+hydrophobic,PHE350.A,CZ,ALA392.C,CB,4.02
+hydrophobic,LEU70.A,CG,LEU362.C,CD1,4.03
+hydrophobic,ALA392.A,CB,PHE350.C,CZ,4.04
+hydrophobic,ALA428.A,CB,PHE350.C,CZ,4.04
+hydrophobic,ALA431.A,CB,LEU351.C,CD2,4.04
+hydrophobic,ILE78.A,CG2,ALA352.C,CB,4.09
+hydrophobic,LEU351.A,CB,ILE78.C,CG2,4.09
+hydrophobic,ALA392.A,CB,PHE350.C,CB,4.1
+hydrophobic,LEU362.A,CD1,LEU70.C,CG,4.12
+hydrophobic,ILE78.A,CG1,VAL320.C,CG1,4.14
+hydrophobic,ILE78.A,CD,ILE344.C,CG2,4.18
+hydrophobic,PHE350.A,CD2,LEU396.C,CD2,4.18
+hydrophobic,PHE350.A,CE2,ALA428.C,CB,4.19
+hydrophobic,LEU351.A,CD2,LEU76.C,CB,4.2
+hydrophobic,LEU76.A,CB,LEU351.C,CD2,4.21
+hydrophobic,ALA346.A,CB,MET420.C,CE,4.21
+hydrophobic,LEU351.A,CD2,LEU76.C,CD1,4.22
+hydrophobic,LEU76.A,CD1,LEU351.C,CD2,4.23
+hydrophobic,PHE350.A,CE2,ALA431.C,CB,4.23
+hydrophobic,ILE344.A,CD,ILE78.C,CD,4.25
+hydrophobic,MET355.A,CB,LEU76.C,CB,4.25
+hydrophobic,LEU396.A,CD2,PHE350.C,CE2,4.27
+hydrophobic,LEU351.A,CD2,LEU76.C,CD2,4.29
+hydrophobic,ILE78.A,CG2,ILE344.C,CD,4.32
+hydrophobic,LEU76.A,CD2,LEU351.C,CD2,4.36
+hydrophobic,ILE78.A,CD,VAL320.C,CB,4.36
+hydrophobic,ILE78.A,CD,ILE344.C,CD,4.4
+hydrophobic,ALA428.A,CB,PHE350.C,CE2,4.41
+hydrophobic,ILE78.A,CG2,LEU351.C,CD1,4.45
+hydrophobic,VAL320.A,CG2,ILE78.C,CD,4.45
+hydrophobic,LEU441.A,CG,LEU70.C,CD2,4.45
+hydrophobic,LEU351.A,CD2,LEU76.C,CG,4.46
+hydrophobic,MET420.A,CE,ALA346.C,CB,4.46
+hydrophobic,LEU76.A,CG,LEU351.C,CD2,4.47
+hydrophobic,ILE344.A,CD,ILE78.C,CB,4.47
+hydrophobic,PHE350.A,CE1,ALA428.C,CB,4.48
+hydrophobic,ALA431.A,CB,PHE350.C,CE2,4.48
+salt bridge,HIS317.A,NE2,ASP79.C,OD1,2.71
+salt bridge,LYS348.A,NZ,GLU427.C,OE1,2.77
+salt bridge,HIS317.A,NE2,ASP79.C,OD2,2.82
+salt bridge,LYS348.A,NZ,GLU427.C,OE2,2.93
+salt bridge,GLU427.A,OE2,LYS348.C,NZ,3.01
+salt bridge,GLU427.A,OE1,LYS348.C,NZ,3.02
+salt bridge,LYS179.A,NZ,GLU416.C,OE2,3.12
+salt bridge,LYS348.A,NZ,GLU81.C,OE1,3.12
+salt bridge,ARG385.A,NH2,ASP221.C,OD1,3.14
+salt bridge,ASP79.A,OD2,HIS317.C,NE2,3.19
+salt bridge,ASP79.A,OD1,HIS317.C,NE2,3.2
+salt bridge,LYS321.A,NZ,ASP77.C,OD1,3.23
+salt bridge,GLU81.A,OE1,LYS348.C,NZ,3.33
+salt bridge,ASP77.A,OD1,LYS321.C,NZ,3.54
+salt bridge,LYS321.A,NZ,ASP77.C,OD2,3.71
+salt bridge,ARG385.A,NH1,ASP221.C,OD1,3.97

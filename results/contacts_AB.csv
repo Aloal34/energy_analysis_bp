@@ -1,0 +1,56 @@
+type,residue_1,atom_1,residue_2,atom_2,distance_A
+charge repulsion,ARG442.A,NH2,ARG442.B,NH2,2.38
+charge repulsion,GLU461.A,OE1,GLU461.B,OE1,2.74
+charge repulsion,ARG442.A,NH2,ARG442.B,NE,3.09
+charge repulsion,ARG442.A,NE,ARG442.B,NH2,3.16
+charge repulsion,ARG443.A,NE,ARG435.B,NH1,3.16
+charge repulsion,GLU439.A,OE1,GLU439.B,OE1,3.21
+charge repulsion,ARG435.A,NH1,ARG443.B,NE,3.32
+charge repulsion,GLU439.A,OE1,GLU439.B,OE2,3.58
+charge repulsion,ARG443.A,NH2,ARG435.B,NH1,3.67
+charge repulsion,ARG435.A,NH1,ARG443.B,NH2,3.75
+charge repulsion,GLU439.A,OE2,GLU439.B,OE1,3.77
+hydrogen bond,VAL570.A,O,ASN566.B,ND2,2.53
+hydrogen bond,ASN566.A,ND2,VAL570.B,O,2.56
+hydrogen bond,ARG449.A,NH1,CYS466.B,O,2.59
+hydrogen bond,LYS465.A,NZ,PRO446.B,O,2.63
+hydrogen bond,SER448.A,N,LYS465.B,O,2.67
+hydrogen bond,PRO446.A,O,LYS465.B,NZ,2.72
+hydrogen bond,MET568.A,N,MET568.B,O,2.78
+hydrogen bond,CYS466.A,O,ARG449.B,NH1,2.82
+hydrogen bond,MET568.A,O,MET568.B,N,2.88
+hydrogen bond,TYR487.A,OH,LYS465.B,NZ,2.91
+hydrogen bond,LYS465.A,O,SER448.B,O,2.93
+hydrogen bond,ASN566.A,O,VAL570.B,N,2.94
+hydrogen bond,SER448.A,O,LYS465.B,O,3.06
+hydrogen bond,VAL570.A,N,ASN566.B,O,3.07
+hydrogen bond,LYS465.A,O,SER448.B,N,3.14
+hydrogen bond,MET568.A,O,MET568.B,O,3.23
+hydrogen bond,ASP67.A,O,ARG443.B,NH2,3.26
+hydrogen bond,LYS465.A,NZ,TYR487.B,OH,3.28
+hydrogen bond,ARG443.A,NH2,ASP67.B,O,3.34
+hydrophobic,VAL454.A,CG1,ALA462.B,CB,3.78
+hydrophobic,VAL454.A,CG1,VAL570.B,CG2,3.82
+hydrophobic,PRO451.A,CB,VAL570.B,CG1,3.83
+hydrophobic,ALA462.A,CB,VAL454.B,CG1,3.86
+hydrophobic,VAL454.A,CG2,CYS466.B,CB,3.94
+hydrophobic,VAL454.A,CB,VAL570.B,CG2,4.04
+hydrophobic,VAL570.A,CG2,VAL454.B,CG1,4.07
+hydrophobic,ILE567.A,CG2,ILE567.B,CG2,4.12
+hydrophobic,VAL454.A,CG1,CYS466.B,CB,4.21
+hydrophobic,CYS466.A,CB,VAL454.B,CG2,4.24
+hydrophobic,PRO451.A,CG,VAL570.B,CG1,4.26
+hydrophobic,VAL454.A,CG1,ILE553.B,CD,4.32
+hydrophobic,CYS466.A,CB,VAL454.B,CG1,4.36
+hydrophobic,MET568.A,CB,MET568.B,CB,4.36
+hydrophobic,VAL570.A,CG1,PRO451.B,CB,4.36
+hydrophobic,PRO451.A,CB,VAL570.B,CB,4.37
+hydrophobic,VAL570.A,CG2,VAL454.B,CB,4.43
+salt bridge,ARG443.A,NH1,GLU439.B,OE2,2.91
+salt bridge,GLU439.A,OE2,ARG443.B,NH1,3.24
+salt bridge,ARG442.A,NH1,GLU461.B,OE1,3.39
+salt bridge,ARG442.A,NH1,GLU461.B,OE2,3.5
+salt bridge,GLU461.A,OE1,ARG442.B,NH1,3.71
+salt bridge,ARG442.A,NE,GLU461.B,OE1,3.75
+salt bridge,ARG443.A,NH1,GLU439.B,OE1,3.79
+salt bridge,GLU461.A,OE2,ARG442.B,NH1,3.86
